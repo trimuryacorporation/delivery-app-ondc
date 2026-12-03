@@ -1,0 +1,11 @@
+# ONDC integration setup
+
+Trimurya is designed to receive network-routed orders as the participant role and domain approved during onboarding. A delivery operator may be a logistics participant, a retail seller app, or an integrated service provider; the applicable actions, direction, schemas, and callback endpoint are role-dependent. Do not assume every illustrative retail action belongs to this logistics use case.
+
+Start from ONDC's [official developer quickstart](https://github.com/ONDC-Official/developer-docs/blob/main/Tech_Quickstart_Guide.md) and [official logistics API contract](https://github.com/ONDC-Official/ONDC-Protocol-Specs/blob/master/protocol-specifications/core/v0/api/logistics.yaml). Complete participant registration, domain/use-case approval, registry onboarding, endpoint validation, key provisioning, and sandbox certification for the currently applicable contract.
+
+Superadmins can save the non-secret environment, subscriber ID, subscriber URL, and registry URL in **Settings → API & integrations**. The private signing key must remain in backend environment/secret-manager configuration; it is never stored in MongoDB or returned from an API. The Settings screen intentionally cannot activate ONDC traffic.
+
+The integration module is under `backend/src/services/ondc/`. It contains config, digest/signature primitives, input context checks, callback ingestion scaffold, webhook logging, and an outbound client guard. Callback endpoints currently return 503 because ONDC HTTP Authorization header parsing, registry public-key resolution/refresh, canonical signing rules, encryption, and contract-specific schema validation need to be bound to the approved participant version. Outbound API transport is similarly disabled. This fail-closed state prevents a local scaffold from treating unverified requests as genuine ONDC orders.
+
+Before enabling a sandbox flow, implement and review participant auth, callback verification, schema fixtures from the active contract, idempotency requirements, ACK/NACK behavior, retries, and transaction logging. Then run official sandbox test cases and retain transaction evidence. Never switch to production without successful sandbox certification and approved credentials. No production transaction is simulated by this application.

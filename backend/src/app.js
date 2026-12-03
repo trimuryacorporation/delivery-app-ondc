@@ -1,0 +1,4 @@
+import express from 'express';import cors from 'cors';import helmet from 'helmet';import rateLimit from 'express-rate-limit';import mongoose from 'mongoose';
+import { frontendOriginCallback } from './config/frontendOrigin.js';
+import routes from './routes/routes.js';import {notFound,errorHandler} from './middleware/errorHandler.js';
+export function createApp(){const app=express();app.disable('x-powered-by');app.use(helmet());app.use(cors({origin:frontendOriginCallback,credentials:true}));app.use(express.json({limit:'1mb'}));app.use('/api/',rateLimit({windowMs:15*60*1000,limit:300,standardHeaders:true,legacyHeaders:false}));app.get('/health',(req,res)=>{const ready=mongoose.connection.readyState===1;res.status(ready?200:503).json({status:ready?'ok':'not_ready',database:ready?'connected':'disconnected',databaseName:mongoose.connection.name||null,service:'trimurya-delivery-api'});});app.use('/api/v1',routes);app.use(notFound);app.use(errorHandler);return app;}
