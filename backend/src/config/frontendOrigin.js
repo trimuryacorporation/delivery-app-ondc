@@ -23,10 +23,17 @@ function isDevelopmentFrontendOrigin(origin) {
 
 export function isAllowedFrontendOrigin(origin) {
   if (!origin) return true;
-  const configuredOrigins = (process.env.FRONTEND_ORIGIN || 'http://localhost:5173')
+  const projectOrigins = [
+    'http://localhost:5173',
+    'https://api.trimuryacorporation.in',
+    'https://delivery-app-ondc.vercel.app',
+  ];
+  const configuredOrigins = (process.env.FRONTEND_ORIGIN || '')
     .split(',')
     .map(value => value.trim());
-  return configuredOrigins.includes(origin) || isDevelopmentFrontendOrigin(origin);
+  return projectOrigins.includes(origin)
+    || configuredOrigins.includes(origin)
+    || isDevelopmentFrontendOrigin(origin);
 }
 
 export function frontendOriginCallback(origin, callback) {
